@@ -8,8 +8,7 @@ from comun import DATOS, curva_app
 
 DENSIDAD = 0.998           # g/ml, agua a temperatura ambiente
 V_CARGADO = 400
-G_ACEL, H_CAIDA = 9.81, 0.5
-DESTAPE = -0.08            # destape en el eje de la app (sale de 04_regresion_bland_altman.py)
+G_ACEL, H_CAIDA = 9.81, 0.495     # altura de caida: 49,5 cm
 
 marcas = pd.read_excel(DATOS / "IMG_4573_marcas.xlsx", sheet_name="marcas")
 t_ref, vol, h = marcas.t_s.values, marcas.vol_ml.values, marcas.h_cm.values / 100
@@ -21,6 +20,12 @@ pd.DataFrame({"t_s": t, "V_ml": V}).round(2).to_csv(DATOS / "app_volumen_digital
 # tiempo de caida del agua desde la salida hasta el recipiente, para la altura de agua de cada marca
 v0 = np.sqrt(2 * G_ACEL * h)
 t_caida = (-v0 + np.sqrt(v0 ** 2 + 2 * G_ACEL * H_CAIDA)) / G_ACEL
+
+# destape en el eje de la app, igual que en 04_regresion_bland_altman.py:
+# la curva de caudal de la app pasa 2 ml/s cuando llega el agua, un tiempo de caida despues del destape
+tq, q = curva_app("Q")
+DESTAPE = tq[np.argmax(q > 2)] - t_caida[0]
+print(f"Destape en el eje de la app: t = {DESTAPE:.3f} s\n")
 
 t_app = t_ref + DESTAPE + t_caida                   # instante en que esa agua llega al recipiente, en el eje de la app
 V_ref = (V_CARGADO - vol) / DENSIDAD                # volumen que ya salio del tubo (en ml de la balanza)

@@ -18,9 +18,13 @@ Qref = np.round(-np.diff(vol) / np.diff(t_ref), 3)
 t, q = curva_app("Q")
 pd.DataFrame({"t_s": t, "Q_mls": q}).round(3).to_csv(DATOS / "app_caudal_digitalizado.csv", index=False)
 
-# alineacion: el agua llega al recipiente 0,157 s despues de salir del tubo (caida libre de 50 cm, ver 03_ensayo_dinamico.py).
-# La curva de la app arranca (pasa 2 ml/s) cuando llega el agua, asi que el destape fue 0,157 s antes.
-T_CAIDA = 0.157
+# alineacion: el agua tarda en caer del tubo al recipiente (49,5 cm, con la velocidad de salida al destape,
+# igual que en 03_ensayo_dinamico.py). La curva de la app arranca (pasa 2 ml/s) cuando llega el agua,
+# asi que el destape fue ese tiempo antes.
+G_ACEL, H_CAIDA = 9.81, 0.495
+v0 = np.sqrt(2 * G_ACEL * marcas.h_cm.values[0] / 100)
+T_CAIDA = (-v0 + np.sqrt(v0 ** 2 + 2 * G_ACEL * H_CAIDA)) / G_ACEL
+print(f"Tiempo de caída al destape: {T_CAIDA:.3f} s")
 i0 = np.argmax(q > 2)
 destape = t[i0] - T_CAIDA
 print(f"La curva de la app pasa 2 ml/s en t = {t[i0]:.2f} s -> destape en t = {destape:.2f} s del eje de la app")
