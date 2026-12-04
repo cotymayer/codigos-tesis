@@ -1,4 +1,4 @@
-# Que pasa si nos quedamos con 16 bits del HX711 en vez de 24 (pedido de la directora)
+# Que pasa si nos quedamos con 16 bits del HX711 en vez de 24
 # Corremos exactamente el mismo calculo y los mismos graficos de las figuras 10.4 y 10.5,
 # una vez con las lecturas de 24 bits (lo que esta en la tesis) y otra borrando los bits 17 a 24.
 # Salen 4 figuras: figura_10_4_24bits, figura_10_4_16bits, figura_10_5_24bits, figura_10_5_16bits
