@@ -39,6 +39,10 @@ Qequipo = np.round(Qequipo, 2)
 
 intervalos = [f"{a}→{b}" for a, b in zip(vol[:-1], vol[1:])]
 print(f"\nPrimer intervalo ({intervalos[0]}, destape): equipo {Qequipo[0]} | referencia {Qref[0]:.2f} -> queda afuera")
+# agua en el aire durante la caida y cuanto baja el caudal medio del primer intervalo
+en_aire = Qref[0] * T_CAIDA
+print(f"Agua en el aire: {en_aire:.1f} ml -> en los {t_ref[1]:.2f} s del primer intervalo baja el caudal medio {en_aire / t_ref[1]:.1f} ml/s")
+print(f"Pico de la curva de la app (impacto del chorro, sin promediar): {q.max():.1f} ml/s")
 
 # sin el primer intervalo (destape)
 qr, qe, dif = Qref[1:], Qequipo[1:], dif_todos[1:]

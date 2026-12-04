@@ -87,6 +87,13 @@ print(f"\nTorricelli: Q = {K:.1f}·sqrt(h [m])")
 print(f"Coeficiente de descarga Cd = {Cd:.2f}")
 print(f"Caudal predicho al destape (h = {h[0]} cm): {K * np.sqrt(h[0] / 100):.1f} ml/s")
 
+# diferencia entre el caudal medido y el que predice Torricelli, frente a la incertidumbre del volumen (±2 ml por intervalo)
+Qpred = K * np.sqrt(h_media / 100)
+inc_vol = 2 / dt
+for i in range(len(Qref)):
+    print(f"  {ref.intervalo_ml[i]:>10s}: medido {Qref[i]:.2f} | Torricelli {Qpred[i]:.2f} | diferencia {Qref[i] - Qpred[i]:+.2f} | incertidumbre por volumen ±{inc_vol[i]:.2f} ml/s")
+print("Todas dentro de la incertidumbre del volumen:", bool(np.all(np.abs(Qref - Qpred) <= inc_vol)))
+
 xs = np.linspace(0, np.sqrt(h.max() / 100), 50)
 plt.figure(figsize=(5, 3.4))
 plt.plot(np.sqrt(h_media[usar] / 100), Qref[usar], "o", label="Referencia")

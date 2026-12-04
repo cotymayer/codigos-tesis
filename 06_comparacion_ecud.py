@@ -1,5 +1,5 @@
 # Comparacion con el uroflujometro clinico ECUD Ace (ensayo en el hospital)
-# Secciones 10.4.2 a 10.4.5 (y 10.5.1) - Tablas 10.9 a 10.12, figuras 10.4, 10.5 y 10.6
+# Secciones 10.4.1 a 10.4.4 (y 10.5.1) - Tablas 10.9 a 10.11, figuras 10.4, 10.5 y 10.6
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -19,6 +19,12 @@ print(pd.DataFrame(filas).round(1).to_string(index=False))
 
 ECUD_T, ECUD_Q, ECUD_V = cargar_ecud()
 
+# agua recogida segun las pesadas del recipiente (planilla de validacion): recipiente vacio 84 g
+RECIPIENTE_VACIO = 84
+ECUD_PESADO = [481, 483, 484, 483]       # pruebas P1 a P4
+URO_PESADO = [484, 482, 483]             # se peso en 3 de los 4 vaciados del uroflujometro
+print(f"\nAgua recogida: ECUD {[p - RECIPIENTE_VACIO for p in ECUD_PESADO]} g | uroflujómetro {[p - RECIPIENTE_VACIO for p in URO_PESADO]} g (cargados: 400 g)")
+
 # ---- 10.5.1 nuestro equipo: lecturas crudas de H1 a H4 (y si se perdio alguna por BLE) ----
 URO = {f"H{i}": leer_corrida(i) for i in range(1, 5)}
 print()
@@ -32,6 +38,11 @@ Ev = np.array([alinear(ECUD_T[k], ECUD_V[k]) for k in IMG])
 Uv = np.array([alinear(tt, m) for (tt, m) in URO.values()])
 Eq = np.array([pendiente_malla(x) for x in Ev])
 Uq = np.array([pendiente_malla(x) for x in Uv])
+
+# limite superior del tramo analizado: primer instante despues de 2 s en que el caudal se aparta del ECUD mas de 1 ml/s
+dq = Uq - Eq.mean(0)
+inicio_osc = [G[np.where((G > 2) & (np.abs(dq[j]) > 1))[0][0]] for j in range(4)]
+print("\nInicio de la oscilación:", dict(zip(URO, np.round(inicio_osc, 1))), "s")
 
 
 def tramo(vol, a, b):
@@ -48,6 +59,9 @@ for nom, fn in [("Caudal 2-4 s", lambda x: tramo(x, 2, 4)), ("Caudal 5-10 s", la
     tol = max(0.03 * e.mean(), 1 if "Caudal" in nom else 2)
     print(f"  {nom:15s} uroflujómetro {u.mean():7.2f} (DE {u.std(ddof=1):.2f}) | ECUD {e.mean():7.2f} (DE {e.std(ddof=1):.2f})"
           f" | diferencia {u.mean() - e.mean():+.2f} ({100 * (u.mean() - e.mean()) / e.mean():+.1f} %) | tolerancia ±{tol:.1f}")
+
+# ---- 10.4.4 pico del impacto del chorro en los primeros 2 s ----
+print("\nPico del uroflujómetro en los primeros 2 s:", np.round(Uq[:, G < 2].max(1), 1), "ml/s")
 
 # ---- 10.4.4 caudal en la meseta, a los 2 y a los 12 s (tabla 10.11) ----
 print("\nTabla 10.11 (caudal en la meseta)")
@@ -81,33 +95,18 @@ ax[0].set(ylabel="ΔQ respecto del ECUD (ml/s)", ylim=(-32, 30), title="Figura 1
 ax[1].set(ylabel="ΔV respecto del ECUD (ml)", xlabel="Tiempo desde el inicio del flujo (s)", xlim=(-1, 30), ylim=(-50, 15), title="(b)")
 guardar("figura_10_5.png")
 
-# ---- 10.4.5 Tramo final: volumen a los 12 s, inicio de la oscilacion y volumen final (tabla 10.12) ----
-# pesadas del recipiente lleno del 05/11 (planilla de validacion): recipiente vacio 84 g, 3 pesadas para 4 corridas
-URO_PESADO, RECIPIENTE_VACIO = [484, 482, 483], 84
-pesada = np.mean(URO_PESADO) - RECIPIENTE_VACIO
+# ---- 10.4.3 Figura 10.6: volumen a los 12 s ----
 e12 = np.array([np.interp(12, G, x) for x in Ev]); me12 = e12.mean()
 u12 = np.array([np.interp(12, G, x) for x in Uv])
-dq = Uq - Eq.mean(0)
-INICIO, VFIN = {}, {}
-print(f"\nTabla 10.12 (media del ECUD a los 12 s: {me12:.1f} ml; agua recogida segun pesada: {pesada:.0f} g)")
-for j, (k, (tt, m)) in enumerate(URO.items()):
-    INICIO[k] = G[np.where((G > 2) & (np.abs(dq[j]) > 1))[0][0]]     # primer instante despues de 2 s en que |ΔQ| pasa 1 ml/s
-    VFIN[k] = m[-20:].mean()                                         # promedio de las ultimas 20 lecturas
-    print(f"  {k}: V12 {u12[j]:.1f} ml ({100 * (u12[j] - me12) / me12:+.1f} % vs ECUD) | inicio oscilación {INICIO[k]:.1f} s"
-          f" | V final {VFIN[k]:.1f} ml ({100 * (VFIN[k] - pesada) / pesada:+.1f} % vs pesada)")
+print(f"\nVolumen a los 12 s: ECUD {np.round(e12, 1)} (media {me12:.1f} ml)")
+for j, k in enumerate(URO):
+    print(f"  {k}: {u12[j]:.1f} ml ({100 * (u12[j] - me12) / me12:+.1f} % respecto de la media del ECUD)")
 
-# ---- 10.4.5 Figura 10.6 ----
-fig, ax = plt.subplots(1, 2, figsize=(8.5, 3.5))
-ax[0].axhspan(me12 * .97, me12 * 1.03, color="0.88", lw=0, label="Media del ECUD ± 3 %"); ax[0].axhline(me12, color="0.3", lw=.8)
-ax[0].scatter(range(4), u12, color=AZ, s=34, zorder=3, label="Uroflujómetro")
-ax[0].scatter(range(5, 9), e12, color="#ff7f0e", marker="s", s=34, zorder=3, label="ECUD Ace")
-ax[0].set_xticks(list(range(4)) + list(range(5, 9))); ax[0].set_xticklabels(list(URO) + list(IMG))
-ax[0].set(ylabel="Volumen a los 12 s (ml)", ylim=(232, 262), title="Figura 10.6 (a)"); ax[0].legend(loc="lower left", fontsize=8)
-ax[0].grid(axis="x", visible=False)
-ax[1].axhspan(pesada * .97, pesada * 1.03, color="0.88", lw=0, label="Agua recogida ± 3 %"); ax[1].axhline(pesada, color="0.3", lw=.8)
-for k in URO:
-    ax[1].scatter(INICIO[k], VFIN[k], color=AZ, s=34, zorder=3)
-    ax[1].annotate(k, (INICIO[k], VFIN[k]), xytext=(5, 2), textcoords="offset points", fontsize=9)
-ax[1].set(xlabel="Inicio de la oscilación (s)", ylabel="Volumen final (ml)", xlim=(11.5, 17.5), ylim=(360, 412), title="(b)")
-ax[1].legend(loc="lower right", fontsize=8)
+fig, ax = plt.subplots(figsize=(4.8, 3.3))
+ax.axhspan(me12 * .97, me12 * 1.03, color="0.88", lw=0, label="Media del ECUD ± 3 %"); ax.axhline(me12, color="0.3", lw=.8)
+ax.scatter(range(4), u12, color=AZ, s=34, zorder=3, label="Uroflujómetro")
+ax.scatter(range(5, 9), e12, color="#ff7f0e", marker="s", s=34, zorder=3, label="ECUD Ace")
+ax.set_xticks(list(range(4)) + list(range(5, 9))); ax.set_xticklabels(list(URO) + list(IMG))
+ax.set(ylabel="Volumen a los 12 s (ml)", ylim=(232, 262), title="Figura 10.6"); ax.legend(loc="lower left", fontsize=8)
+ax.grid(axis="x", visible=False)
 guardar("figura_10_6.png")

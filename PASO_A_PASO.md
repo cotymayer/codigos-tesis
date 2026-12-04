@@ -14,8 +14,8 @@ Abajo va el hilo de lo que hicimos en cada sección, con el script que lo calcul
 | `03_ensayo_dinamico.py` | 10.3.1, 10.3.2, 10.3.5, 10.3.6 | Tablas 10.4, 10.7 y 10.8 |
 | `04_regresion_bland_altman.py` | 10.3.3 | Tabla 10.5, Figura 10.2 |
 | `05_volumen_acumulado.py` | 10.3.4 | Tabla 10.6 |
-| `06_comparacion_ecud.py` | 10.4.1 a 10.4.5 y 10.5.1 | Tablas 10.9 a 10.12, Figuras 10.4, 10.5 y 10.6 |
-| `07_ruido_y_procesamiento.py` | 10.5.2 a 10.5.7 | Tablas 10.13 a 10.15, Figuras 10.7 y 10.8 |
+| `06_comparacion_ecud.py` | 10.4.1 a 10.4.4 y 10.5.1 | Tablas 10.9 a 10.11, Figuras 10.4, 10.5 y 10.6 |
+| `07_ruido_y_procesamiento.py` | 10.5.2 a 10.5.7 | Tablas 10.12 a 10.14, Figuras 10.7 y 10.8 |
 | `08_efecto_16bits.py` | Figuras 10.4 y 10.5 con 24 y 16 bits |
 | `comun.py` | — | Funciones que usan varios scripts: leer las corridas, digitalizar los gráficos de la app y del ECUD, alinear en el tiempo |
 | `datos/` | — | Los datos de los ensayos (ver abajo) |
@@ -53,13 +53,13 @@ Dentro de cada script, cada parte está marcada con el número de sección del c
 
 **10.3.2 Caudal de referencia y verificación con Torricelli** (`03_ensayo_dinamico.py`)
 - **Caudal de referencia:** volumen entre dos marcas dividido el tiempo entre esas dos marcas → **Tabla 10.4**. La incertidumbre sale de la duración del cuadro.
-- **Verificación:** ajustamos Q = K·√h sin el primer intervalo. De K sacamos el coeficiente de descarga, Cd = 0,65.
+- **Verificación:** ajustamos Q = K·√h sin el primer intervalo. De K sacamos el coeficiente de descarga, Cd = 0,65. Chequeamos que la diferencia entre el caudal medido y el del ajuste quede dentro de la incertidumbre del volumen.
 - **Tiempo de caída del chorro**, desde la salida del tubo hasta el recipiente: 0,16 s. Lo usamos para alinear la referencia con el equipo.
 
 **10.3.3 Caudal del equipo frente a la referencia** (`04_regresion_bland_altman.py`)
 1. Digitalizamos la curva de caudal del informe PDF de L1: tomamos los píxeles azules de la curva y los pasamos a tiempo y caudal con la escala de los ejes.
 2. Alineamos los tiempos. La curva de la app arranca cuando llega el agua, así que el destape fue un tiempo de caída antes.
-3. Para cada intervalo entre marcas, calculamos el caudal medio del equipo y le restamos el de referencia. El primer intervalo (el destape) queda afuera → **Tabla 10.5**.
+3. Para cada intervalo entre marcas, calculamos el caudal medio del equipo y le restamos el de referencia. El primer intervalo (el destape) queda afuera: calculamos cuánta agua está en el aire durante la caída y cuánto baja eso el caudal medio de ese intervalo → **Tabla 10.5**.
 4. Con esas diferencias:
    - **Regresión:** muestra si el equipo sigue a la referencia en todo el rango. Da pendiente 0,984.
    - **Bland-Altman:** muestra cuánto se equivoca en promedio y entre qué valores caen las diferencias. Da sesgo +0,22 ml/s y límites de concordancia de −0,66 a +1,10 ml/s → **Figura 10.2**.
@@ -87,27 +87,25 @@ Dentro de cada script, cada parte está marcada con el número de sección del c
 
 **10.4.2 Volumen recogido e informe del equipo clínico**
 - Comparamos lo digitalizado con lo que muestra la pantalla del ECUD → **Tabla 10.9**.
+- Imprimimos las pesadas del recipiente de cada ensayo.
 - La **Figura 10.3** es una captura de su programa, no sale de código.
 
-**10.4.3 Tramo estable**
+**10.4.3 Tramo analizado**
+- Calculamos el inicio de la oscilación: el primer instante después de 2 s en que la diferencia de caudal pasa 1 ml/s. Por eso analizamos entre 2 y 12 s.
 - Comparamos caudal y volumen de los dos equipos entre 2 y 12 s → **Tabla 10.10**.
 - Las curvas superpuestas son la **Figura 10.4**, y la diferencia de cada ensayo contra la media del ECUD es la **Figura 10.5**.
+- El volumen de cada ensayo a los 12 s, antes de la oscilación, es la **Figura 10.6**.
 
 **10.4.4 Caudal máximo**
 - Comparamos el caudal en la meseta, a los 2 y a los 12 s → **Tabla 10.11**.
-
-**10.4.5 Tramo final del ensayo hospitalario**
-- Calculamos el volumen a los 12 s, antes de la oscilación, para cada ensayo.
-- Calculamos el inicio de la oscilación: el primer instante después de 2 s en que la diferencia de caudal pasa 1 ml/s.
-- Comparamos el volumen final con el agua pesada.
-- → **Tabla 10.12** y **Figura 10.6**.
+- También imprimimos el pico de nuestro equipo en los primeros 2 s.
 
 ## 10.5 Análisis de la señal y definición del procesamiento del caudal
 **10.5.1 Lecturas crudas e integridad de la transmisión** (`06_comparacion_ecud.py`)
 - Contamos las lecturas de cada ensayo y el intervalo entre ellas, para ver si se perdió alguna por BLE.
 
 **10.5.2 Ruido de la señal** (`07_ruido_y_procesamiento.py`)
-- Medimos el desvío de la masa y del caudal sin procesar en reposo y durante el vaciado, entre 2 y 12 s, sacando la tendencia → **Tabla 10.13**.
+- Medimos el desvío de la masa y del caudal sin procesar en reposo y durante el vaciado, entre 2 y 12 s, sacando la tendencia → **Tabla 10.12**.
 - La **Figura 10.7** es el caudal de H4 sin procesar.
 
 **10.5.3 y 10.5.4 Criterios y opciones de procesamiento** (`07_ruido_y_procesamiento.py`)
@@ -118,14 +116,15 @@ Dentro de cada script, cada parte está marcada con el número de sección del c
   - promedio recortado de 5 + pendiente de 9;
   - Butterworth de 1,25 Hz sin desfase;
   - Butterworth de 1 Hz causal.
-- Comparamos ruido y retardo → **Tabla 10.14**.
-- **Respuesta en frecuencia:** a cada opción le damos una masa cuyo caudal es una senoide y medimos cuánta amplitud conserva → **Figura 10.8**. El corte del procesamiento adoptado es 0,61 Hz.
+- Comparamos ruido y retardo → **Tabla 10.13**.
+- **Respuesta en frecuencia:** a cada opción le damos una masa cuyo caudal es una senoide y medimos cuánta amplitud conserva → **Figura 10.8**. El corte del procesamiento adoptado es 0,61 Hz. El de la diferencia entre lecturas (4,65 Hz) va en la tabla pero no en la figura.
 
 **10.5.5 y 10.5.6 Butterworth en el equipo y procesamiento adoptado**
 - Las **Figuras 10.9 y 10.10** son capturas de informes de la app, no salen de código.
 
 **10.5.7 Efecto sobre los parámetros clínicos** (`07_ruido_y_procesamiento.py`)
-- Calculamos el Qmax según la ICS (promedio de 2 s) con el procesamiento adoptado y con Butterworth, y lo comparamos con el ECUD → **Tabla 10.15**.
+- Calculamos el Qmax según la ICS (promedio de 2 s) con el procesamiento adoptado y con Butterworth, y lo comparamos con el ECUD → **Tabla 10.14**.
+- También comparamos cuánto cambia el Qmax entre opciones si se toma el pico sin promediar y si se toma el promedio de 2 s.
 
 ## Adicional: efecto de usar 16 bits (`08_efecto_16bits.py`)
 - Corrimos el mismo código de las Figuras 10.4 y 10.5 dos veces: con las lecturas de 24 bits (lo de la tesis) y borrando los 8 bits menos significativos (bits 17 a 24) → `figuras/figura_10_4_24bits.png`, `figura_10_4_16bits.png`, `figura_10_5_24bits.png` y `figura_10_5_16bits.png`.

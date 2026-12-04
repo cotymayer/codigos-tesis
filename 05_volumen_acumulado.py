@@ -31,7 +31,8 @@ t_app = t_ref + DESTAPE + t_caida                   # instante en que esa agua l
 V_ref = (V_CARGADO - vol) / DENSIDAD                # volumen que ya salio del tubo (en ml de la balanza)
 V_equipo = np.interp(t_app, t, V)
 
-tabla = pd.DataFrame({"tiempo_s": np.round(t_app, 1), "equipo_ml": np.round(V_equipo, 1), "referencia_ml": np.round(V_ref, 0),
+V_equipo, V_ref = np.round(V_equipo, 1), np.round(V_ref, 0)       # como se informan en la tabla
+tabla = pd.DataFrame({"tiempo_s": np.round(t_app, 1), "equipo_ml": V_equipo, "referencia_ml": V_ref,
                       "diferencia_ml": np.round(V_equipo - V_ref, 1), "tolerancia_ml": np.round(np.maximum(0.03 * V_ref, 2), 1)})
 tabla = tabla.iloc[1:]                              # la primera fila es el destape (0 ml)
 print("Tabla 10.6"); print(tabla.to_string(index=False))
