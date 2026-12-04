@@ -127,7 +127,7 @@ Dentro de cada script, cada parte está marcada con el número de sección del c
 **10.5.7 Efecto sobre los parámetros clínicos** (`07_ruido_y_procesamiento.py`)
 - Calculamos el Qmax según la ICS (promedio de 2 s) con el procesamiento adoptado y con Butterworth, y lo comparamos con el ECUD → **Tabla 10.15**.
 
-## Pedido de la directora: efecto de usar 16 bits (`08_efecto_16bits.py`)
+## Adicional: efecto de usar 16 bits (`08_efecto_16bits.py`)
 - Corrimos el mismo código de las Figuras 10.4 y 10.5 dos veces: con las lecturas de 24 bits (lo de la tesis) y borrando los 8 bits menos significativos (bits 17 a 24) → `figuras/figura_10_4_24bits.png`, `figura_10_4_16bits.png`, `figura_10_5_24bits.png` y `figura_10_5_16bits.png`.
 - **Resultado:** las figuras dan iguales.
 - **Por qué:** un paso de 16 bits equivale a 0,38 g y la oscilación del tramo final es de decenas de gramos, así que la oscilación no viene de esos bits.

@@ -65,7 +65,7 @@ def curva_app(cual):
 X0, X60, Y_Q0, Y_V0, ESC = 63, 830, 255, 498, 243     # pixeles de t=0 s, t=60 s, cero de caudal, cero de volumen, alto de la escala
 IMG = {"P1": "Prueba1.v2.bmp", "P2": "Prueba2.bmp", "P3": "Prueba 4.bmp", "P4": "prueba 5.bmp"}
 # lo que muestra la pantalla de resultados del ECUD: volumen, Qmax, Qave, tiempo a Qmax, tiempo de flujo
-PANTALLA = {"P1": (397.5, 24.0, 15.9, -3.6, 18.9),     # P1: el ECUD marco mal el inicio
+PANTALLA = {"P1": (397.5, 24.0, 15.9, -3.6, 18.9),     # P1: tal como lo informa el ECUD (su tiempo a Qmax da negativo)
             "P2": (398.2, 23.0, 17.1, 0.9, 23.3),
             "P3": (398.5, 22.4, 17.1, 0.8, 23.3), "P4": (397.5, 22.0, 16.9, 0.9, 23.5)}
 FS = 10.0             # pasamos todo a una muestra cada 0,1 s
