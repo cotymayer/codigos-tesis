@@ -1,5 +1,5 @@
 # Comparacion con el uroflujometro clinico ECUD Ace (ensayo en el hospital)
-# Secciones 10.4.1 a 10.4.4 (y 10.5.1) - Tablas 10.9 a 10.11, figuras 10.4, 10.5 y 10.6
+# Secciones 10.4.1 a 10.4.4 (y 10.5.1) - Tablas 10.9 a 10.11, figura 10.4
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -39,7 +39,8 @@ Uv = np.array([alinear(tt, m) for (tt, m) in URO.values()])
 Eq = np.array([pendiente_malla(x) for x in Ev])
 Uq = np.array([pendiente_malla(x) for x in Uv])
 
-# limite superior del tramo analizado: primer instante despues de 2 s en que el caudal se aparta del ECUD mas de 1 ml/s
+# oscilaciones del tramo final (secciones 10.4.1 y 10.7): primer instante despues de 2 s en que
+# el caudal se aparta del ECUD mas de 1 ml/s. Por eso el analisis llega hasta los 12 s
 dq = Uq - Eq.mean(0)
 inicio_osc = [G[np.where((G > 2) & (np.abs(dq[j]) > 1))[0][0]] for j in range(4)]
 print("\nInicio de la oscilación:", dict(zip(URO, np.round(inicio_osc, 1))), "s")
@@ -70,32 +71,9 @@ for ti in (2, 12):
     print(f"  a los {ti} s: uroflujómetro {u:.2f} ml/s | ECUD {e:.2f} ml/s | diferencia {u - e:+.2f} ml/s")
 
 
-# ---- 10.4.3 Figura 10.4: curvas de los dos equipos ----
-AZ, GRIS, COL = "#3b82c4", "#555555", ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728"]
+AZ = "#3b82c4"
 
-fig, ax = plt.subplots(2, 1, figsize=(6.6, 6.2), sharex=True)
-for a in ax:
-    a.axvspan(2, 12, color="#e8f3e6", lw=0)       # tramo que comparamos
-for j in range(4):
-    ax[0].plot(G, Eq[j], color=GRIS, lw=1.6, label="ECUD Ace" if j == 0 else None); ax[1].plot(G, Ev[j], color=GRIS, lw=1.6)
-    ax[0].plot(G, Uq[j], color=AZ, lw=1, label="Uroflujómetro" if j == 0 else None); ax[1].plot(G, Uv[j], color=AZ, lw=1)
-ax[0].set(ylabel="Caudal (ml/s)", ylim=(-20, 40), title="Figura 10.4 (a)"); ax[0].legend(loc="upper right")
-ax[1].set(ylabel="Volumen (ml)", xlabel="Tiempo desde el inicio del flujo (s)", xlim=(-1, 30), ylim=(-10, 430), title="(b)")
-guardar("figura_10_4.png")
-
-# ---- 10.4.3 Figura 10.5: diferencia de cada ensayo nuestro contra la media del ECUD ----
-fig, ax = plt.subplots(2, 1, figsize=(6.6, 5.6), sharex=True)
-ax[0].fill_between(G, -1, 1, color="0.85", lw=0, label="±1 ml/s")
-tv = np.maximum(.03 * Ev.mean(0), 2); ax[1].fill_between(G, -tv, tv, color="0.85", lw=0)
-for j, k in enumerate(URO):
-    ax[0].plot(G, Uq[j] - Eq.mean(0), color=COL[j], lw=1, label=k); ax[1].plot(G, Uv[j] - Ev.mean(0), color=COL[j], lw=1)
-for a in ax:
-    a.axhline(0, color="0.3", lw=.8); a.axvline(2, color="0.3", lw=.8, ls=":"); a.axvline(12, color="0.3", lw=.8, ls=":")
-ax[0].set(ylabel="ΔQ respecto del ECUD (ml/s)", ylim=(-32, 30), title="Figura 10.5 (a)"); ax[0].legend(loc="lower left", ncol=5, fontsize=8)
-ax[1].set(ylabel="ΔV respecto del ECUD (ml)", xlabel="Tiempo desde el inicio del flujo (s)", xlim=(-1, 30), ylim=(-50, 15), title="(b)")
-guardar("figura_10_5.png")
-
-# ---- 10.4.3 Figura 10.6: volumen a los 12 s ----
+# ---- 10.4.3 Figura 10.4: volumen a los 12 s ----
 e12 = np.array([np.interp(12, G, x) for x in Ev]); me12 = e12.mean()
 u12 = np.array([np.interp(12, G, x) for x in Uv])
 print(f"\nVolumen a los 12 s: ECUD {np.round(e12, 1)} (media {me12:.1f} ml)")
@@ -107,6 +85,6 @@ ax.axhspan(me12 * .97, me12 * 1.03, color="0.88", lw=0, label="Media del ECUD ±
 ax.scatter(range(4), u12, color=AZ, s=34, zorder=3, label="Uroflujómetro")
 ax.scatter(range(5, 9), e12, color="#ff7f0e", marker="s", s=34, zorder=3, label="ECUD Ace")
 ax.set_xticks(list(range(4)) + list(range(5, 9))); ax.set_xticklabels(list(URO) + list(IMG))
-ax.set(ylabel="Volumen a los 12 s (ml)", ylim=(232, 262), title="Figura 10.6"); ax.legend(loc="lower left", fontsize=8)
+ax.set(ylabel="Volumen a los 12 s (ml)", ylim=(232, 262), title="Figura 10.4"); ax.legend(loc="lower left", fontsize=8)
 ax.grid(axis="x", visible=False)
-guardar("figura_10_6.png")
+guardar("figura_10_4.png")

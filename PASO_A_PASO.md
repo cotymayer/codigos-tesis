@@ -3,7 +3,7 @@
 Esta carpeta tiene el código con el que sacamos todos los valores, tablas y figuras del capítulo 10, y el firmware del equipo que se describe en el capítulo 7.
 Abajo va el hilo de lo que hicimos en cada sección, con el script que lo calcula.
 
-**Cómo correrlo:** abrir la carpeta en VS Code y correr cada script con ▶, en orden del 01 al 08. Cada script imprime sus tablas en la terminal y guarda sus figuras en `figuras/`.
+**Cómo correrlo:** abrir la carpeta en VS Code y correr cada script con ▶, en orden del 01 al 07. Cada script imprime sus tablas en la terminal y guarda sus figuras en `figuras/`.
 
 ## Qué hay en la carpeta
 
@@ -14,9 +14,8 @@ Abajo va el hilo de lo que hicimos en cada sección, con el script que lo calcul
 | `03_ensayo_dinamico.py` | 10.3.1, 10.3.2, 10.3.5, 10.3.6 | Tablas 10.4, 10.7 y 10.8 |
 | `04_regresion_bland_altman.py` | 10.3.3 | Tabla 10.5, Figura 10.2 |
 | `05_volumen_acumulado.py` | 10.3.4 | Tabla 10.6 |
-| `06_comparacion_ecud.py` | 10.4.1 a 10.4.4 y 10.5.1 | Tablas 10.9 a 10.11, Figuras 10.4, 10.5 y 10.6 |
-| `07_ruido_y_procesamiento.py` | 10.5.2 a 10.5.7 | Tablas 10.12 a 10.14, Figuras 10.7 y 10.8 |
-| `08_efecto_16bits.py` | Figuras 10.4 y 10.5 con 24 y 16 bits |
+| `06_comparacion_ecud.py` | 10.4.1 a 10.4.4 y 10.5.1 | Tablas 10.9 a 10.11, Figura 10.4 |
+| `07_ruido_y_procesamiento.py` | 10.5.2 a 10.5.5 | Tablas 10.12 a 10.14, Figura 10.5 |
 | `comun.py` | — | Funciones que usan varios scripts: leer las corridas, digitalizar los gráficos de la app y del ECUD, alinear en el tiempo |
 | `datos/` | — | Los datos de los ensayos (ver abajo) |
 | `firmware/uroflujometro_esp32/` | Capítulo 7 | El programa del ESP32 (versión definitiva). Se abre con el IDE de Arduino. Factor de calibración 664,97 cuentas/g |
@@ -85,6 +84,7 @@ Dentro de cada script, cada parte está marcada con el número de sección del c
 - **ECUD:** digitalizamos sus imágenes. La curva roja es el caudal y la amarilla el volumen.
 - **Alineación:** ponemos t = 0 cuando el volumen pasa los 5 ml.
 - **Caudal:** lo calculamos igual para los dos equipos, con la pendiente de 11 muestras cada 0,1 s.
+- **Tramo comparado:** de 2 a 12 s. Antes de los 2 s está el impacto del chorro. Después, nuestro equipo tuvo oscilaciones que no pudimos explicar: el script calcula dónde empiezan (primer instante después de 2 s en que el caudal se aparta del ECUD más de 1 ml/s), entre los 12,3 y los 16,6 s según el ensayo.
 
 **10.4.2 Volumen recogido e informe del equipo clínico**
 - Comparamos lo digitalizado con lo que muestra la pantalla del ECUD → **Tabla 10.9**.
@@ -92,10 +92,8 @@ Dentro de cada script, cada parte está marcada con el número de sección del c
 - La **Figura 10.3** es una captura de su programa, no sale de código.
 
 **10.4.3 Tramo analizado**
-- Calculamos el inicio de la oscilación: el primer instante después de 2 s en que la diferencia de caudal pasa 1 ml/s. Por eso analizamos entre 2 y 12 s.
-- Comparamos caudal y volumen de los dos equipos entre 2 y 12 s → **Tabla 10.10**.
-- Las curvas superpuestas son la **Figura 10.4**, y la diferencia de cada ensayo contra la media del ECUD es la **Figura 10.5**.
-- El volumen de cada ensayo a los 12 s, antes de la oscilación, es la **Figura 10.6**.
+- Comparamos caudal y volumen de los dos equipos entre 2 y 12 s → **Tabla 10.10**. A los 12 s ya salieron unos 244 ml de los 400 (más de la mitad).
+- El volumen de cada ensayo a los 12 s es la **Figura 10.4**.
 
 **10.4.4 Caudal máximo**
 - Comparamos el caudal en la meseta, a los 2 y a los 12 s → **Tabla 10.11**.
@@ -107,27 +105,21 @@ Dentro de cada script, cada parte está marcada con el número de sección del c
 
 **10.5.2 Ruido de la señal** (`07_ruido_y_procesamiento.py`)
 - Medimos el desvío de la masa y del caudal sin procesar en reposo y durante el vaciado, entre 2 y 12 s, sacando la tendencia → **Tabla 10.12**.
-- La **Figura 10.7** es el caudal de H4 sin procesar.
+- La **Figura 10.5** es el caudal de H4 sin procesar.
 
-**10.5.3 y 10.5.4 Criterios y opciones de procesamiento** (`07_ruido_y_procesamiento.py`)
-- Probamos seis formas de sacar el caudal de la masa:
+**10.5.3 Comparación de procesamientos** (`07_ruido_y_procesamiento.py`)
+- Probamos cinco formas de sacar el caudal de la masa:
   - diferencia entre lecturas;
   - media móvil de 1 s;
   - pendiente de 9 lecturas;
-  - promedio recortado de 5 + pendiente de 9;
-  - Butterworth de 1,25 Hz sin desfase;
-  - Butterworth de 1 Hz causal.
-- Comparamos ruido y retardo → **Tabla 10.13**.
-- **Respuesta en frecuencia:** a cada opción le damos una masa cuyo caudal es una senoide y medimos cuánta amplitud conserva → **Figura 10.8**. El corte del procesamiento adoptado es 0,61 Hz. El de la diferencia entre lecturas (4,65 Hz) va en la tabla pero no en la figura.
+  - promedio recortado de 5 + pendiente de 9 (el que usa el firmware);
+  - Butterworth sin desfasaje (diseñado a 1,25 Hz, porque al aplicarlo dos veces atenúa más).
+- Comparamos su ruido en reposo y en el vaciado → **Tabla 10.13**.
+- La **Figura 10.6** (Butterworth en la app) es una captura de un informe de la app, no sale de código.
 
-**10.5.5 y 10.5.6 Butterworth en el equipo y procesamiento adoptado**
-- Las **Figuras 10.9 y 10.10** son capturas de informes de la app, no salen de código.
+**10.5.4 Procesamiento adoptado**
+- La **Figura 10.7** es una captura de un informe de la app, no sale de código.
 
-**10.5.7 Efecto sobre los parámetros clínicos** (`07_ruido_y_procesamiento.py`)
+**10.5.5 Efecto sobre el caudal máximo** (`07_ruido_y_procesamiento.py`)
 - Calculamos el Qmax según la ICS (promedio de 2 s) con el procesamiento adoptado y con Butterworth, y lo comparamos con el ECUD → **Tabla 10.14**.
-- También comparamos cuánto cambia el Qmax entre opciones si se toma el pico sin promediar y si se toma el promedio de 2 s.
-
-## Adicional: efecto de usar 16 bits (`08_efecto_16bits.py`)
-- Corrimos el mismo código de las Figuras 10.4 y 10.5 dos veces: con las lecturas de 24 bits (lo de la tesis) y borrando los 8 bits menos significativos (bits 17 a 24) → `figuras/figura_10_4_24bits.png`, `figura_10_4_16bits.png`, `figura_10_5_24bits.png` y `figura_10_5_16bits.png`.
-- **Resultado:** las figuras dan iguales.
-- **Por qué:** un paso de 16 bits equivale a 0,38 g y la oscilación del tramo final es de decenas de gramos, así que la oscilación no viene de esos bits.
+- También imprimimos la diferencia media entre las dos curvas entre 2 y 12 s.
