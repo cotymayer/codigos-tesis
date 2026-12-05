@@ -11,7 +11,7 @@ Abajo va el hilo de lo que hicimos en cada sección, con el script que lo calcul
 |---|---|---|
 | `01_cono_graduado.py` | 10.1.2 | Tablas 10.1 y 10.2 |
 | `02_ensayo_estatico.py` | 10.2 | Tabla 10.3, Figura 10.1 |
-| `03_ensayo_dinamico.py` | 10.3.1, 10.3.2, 10.3.5, 10.3.6 | Tablas 10.4, 10.7 y 10.8 |
+| `03_ensayo_dinamico.py` | 10.3.1, 10.3.2, 10.3.5, 10.3.6 | Tablas 10.4, 10.7 y 10.8 (además guarda `base_de_tiempo_video.png` y `torricelli.png`, figuras de control que no van al informe) |
 | `04_regresion_bland_altman.py` | 10.3.3 | Tabla 10.5, Figura 10.2 |
 | `05_volumen_acumulado.py` | 10.3.4 | Tabla 10.6 |
 | `06_comparacion_ecud.py` | 10.4.1 a 10.4.4 y 10.5.1 | Tablas 10.9 a 10.11, Figura 10.4 |
@@ -37,6 +37,9 @@ Dentro de cada script, cada parte está marcada con el número de sección del c
 ---
 
 ## 10.1 Preparación del banco
+**10.1.1 Dimensiones del montaje**
+- Diámetro de la salida (4 mm) y altura de caída (49,5 cm): medidos con calibre y regla, no salen de código. El coeficiente de descarga (0,65) sale de `03_ensayo_dinamico.py` (10.3.2).
+
 **10.1.2 Calibración del tubo graduado** (`01_cono_graduado.py`)
 - Llenamos el cono hasta cada marca tres veces y pesamos el agua. Sacamos el promedio y el desvío por marca → **Tabla 10.1**.
 - Medimos la altura de cada marca sobre la salida del tubo → **Tabla 10.2**.
@@ -120,6 +123,6 @@ Dentro de cada script, cada parte está marcada con el número de sección del c
 **10.5.4 Procesamiento adoptado**
 - La **Figura 10.7** es una captura de un informe de la app, no sale de código.
 
-**10.5.5 Efecto sobre el caudal máximo** (`07_ruido_y_procesamiento.py`)
+**10.5.5 Efecto sobre los parámetros clínicos** (`07_ruido_y_procesamiento.py`)
 - Calculamos el Qmax según la ICS (promedio de 2 s) con el procesamiento adoptado y con Butterworth, y lo comparamos con el ECUD → **Tabla 10.14**.
 - También imprimimos la diferencia media entre las dos curvas entre 2 y 12 s.
