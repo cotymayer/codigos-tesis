@@ -1,6 +1,6 @@
 # Capítulo 10: cómo obtuvimos los resultados
 
-Esta carpeta tiene el código con el que sacamos todos los valores, tablas y figuras del capítulo 10.
+Esta carpeta tiene el código con el que sacamos todos los valores, tablas y figuras del capítulo 10, y el firmware del equipo que se describe en el capítulo 7.
 Abajo va el hilo de lo que hicimos en cada sección, con el script que lo calcula.
 
 **Cómo correrlo:** abrir la carpeta en VS Code y correr cada script con ▶, en orden del 01 al 08. Cada script imprime sus tablas en la terminal y guarda sus figuras en `figuras/`.
@@ -19,6 +19,7 @@ Abajo va el hilo de lo que hicimos en cada sección, con el script que lo calcul
 | `08_efecto_16bits.py` | Figuras 10.4 y 10.5 con 24 y 16 bits |
 | `comun.py` | — | Funciones que usan varios scripts: leer las corridas, digitalizar los gráficos de la app y del ECUD, alinear en el tiempo |
 | `datos/` | — | Los datos de los ensayos (ver abajo) |
+| `firmware/uroflujometro_esp32/` | Capítulo 7 | El programa del ESP32 (versión definitiva). Se abre con el IDE de Arduino. Factor de calibración 664,97 cuentas/g |
 | `herramientas/` | — | Lo que usamos para registrar datos: `logger_ble.py` (guarda lo que manda el ESP32) y `marcar_video_v2.py` (marca el video cuadro a cuadro) |
 
 Dentro de cada script, cada parte está marcada con el número de sección del capítulo.
