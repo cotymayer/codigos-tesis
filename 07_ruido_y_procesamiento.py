@@ -114,10 +114,8 @@ for k, (tt, m) in URO.items():
 tt, m = URO["H4"]
 r = tt - t_inicio(tt, m); dt = 2 / (1 / np.median(np.diff(tt)))       # el promedio de las 5 ultimas cae 2 lecturas atras
 movil = np.convolve(m, np.ones(5) / 5)[:len(m)]
-fig, ax = plt.subplots(1, 2, figsize=(10, 3.5))
-for a in ax:
-    a.plot(r, m, ".-", lw=.6, ms=2.5, color="gray", label="W(t) sin filtrar")
-    a.plot(r[4:] - dt, movil[4:], label="Promedio móvil de 5")
-    a.set_xlabel("Tiempo desde el inicio del flujo (s)"); a.set_ylabel("Masa (g)")
-ax[0].legend(); ax[1].set_xlim(-0.5, 2.5); ax[1].set_ylim(-5, 65)
+plt.figure(figsize=(6.5, 3.5))
+plt.plot(r, m, ".-", lw=.6, ms=2.5, color="gray", label="W(t) sin filtrar")
+plt.plot(r[4:] - dt, movil[4:], label="Promedio móvil de 5")
+plt.xlabel("Tiempo desde el inicio del flujo (s)"); plt.ylabel("Masa (g)"); plt.legend()
 guardar("w_t_promedios.png")
