@@ -109,3 +109,16 @@ for k, (tt, m) in URO.items():
     r = tt - t_inicio(tt, m); op = opciones(tt, m)
     sel = (r >= 2) & (r <= 12) & np.isfinite(op["Promedio recortado + pendiente"])
     print(f"  {k}: {np.mean(op['Promedio recortado + pendiente'][sel] - op['Butterworth sin desfasaje'][sel]):+.3f} ml/s")
+
+# ---- W(t) sin filtrar vs promedio movil de 5 y promedio recortado de 5 (H4) ----
+tt, m = URO["H4"]
+r = tt - t_inicio(tt, m); dt = 2 / (1 / np.median(np.diff(tt)))       # el promedio de las 5 ultimas cae 2 lecturas atras
+movil = np.convolve(m, np.ones(5) / 5)[:len(m)]
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.5))
+for a in ax:
+    a.plot(r, m, ".-", lw=.6, ms=2.5, color="gray", label="W(t) sin filtrar")
+    a.plot(r[4:] - dt, movil[4:], label="Promedio móvil de 5")
+    a.plot(r[4:] - dt, recortado(m)[4:], "--", label="Promedio recortado de 5")
+    a.set_xlabel("Tiempo desde el inicio del flujo (s)"); a.set_ylabel("Masa (g)")
+ax[0].legend(); ax[1].set_xlim(-0.5, 2.5); ax[1].set_ylim(-5, 65)
+guardar("w_t_promedios.png")
