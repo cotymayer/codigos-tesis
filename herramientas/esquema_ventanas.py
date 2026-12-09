@@ -42,17 +42,18 @@ guardar("esquema_promedio_recortado.png")
 # ---- Figura 7.4: pendiente de 9 masas ----
 fig, ax = plt.subplots(figsize=(6.5, 3.6))
 tw = t[2:11]
-ax.axvspan(0.15, 1.05, color=VERDE, alpha=.1)
-ax.text(0.6, 49, "Ventana de 9 valores de masa (W$_1$ a W$_9$)", ha="center", color=VERDE, fontsize=9)
-ax.plot(tw, w, "o", color=VERDE, ms=6, label="Masa promediada W")
 a, b = np.polyfit(tw, w, 1)
-ax.plot([0.12, 1.08], a * np.array([0.12, 1.08]) + b, color=VERDE, lw=1, ls="--", label="Recta de mínimos cuadrados")
+ax.axvspan(0.15, 1.05, color=VERDE, alpha=.1)
+ax.text(0.6, 49, "Ventana de 9 valores de masa", ha="center", color=VERDE, fontsize=9)
+ax.stem(tw, w, linefmt=VERDE, markerfmt="o", basefmt=" ").markerline.set_color(VERDE)
+for k in range(9):
+    ax.text(tw[k], w[k] + 1.5, f"W$_{{{k + 1}}}$", ha="center", color=VERDE, fontsize=8)
+ax.plot([0.15, 1.05], a * np.array([0.15, 1.05]) + b, color=NAR, lw=1.2, ls="--")
 ax.plot(t[6], a * t[6] + b, "D", color=NAR, ms=8, zorder=5)
-ax.annotate("Q$_1$ = pendiente de la recta\nrepresenta a m$_7$", (t[6], a * t[6] + b), (0.62, 14),
+ax.annotate("Q$_1$: pendiente de la recta\nrepresenta a m$_7$", (t[6], a * t[6] + b), (0.02, 38),
             color=NAR, fontsize=9, arrowprops=dict(arrowstyle="->", color=NAR))
-ax.axvline(t[12], color=GRIS, lw=1, ls=":")
-ax.text(t[12] - 0.02, 22, "Al llegar m$_{13}$\nse obtiene W$_9$\ny con él Q$_1$", ha="right", color="0.35", fontsize=9)
+ax.annotate("Al llegar m$_{13}$\nse obtiene Q$_1$", (t[12], 6), (1.16, 20), color="0.35", fontsize=9, ha="center",
+            arrowprops=dict(arrowstyle="->", color="0.35"))
 retardo(ax, t[6], t[12], 4, "retardo 0,6 s")
-ax.legend(loc="upper left", fontsize=8, frameon=False, bbox_to_anchor=(0, .9))
 ejes(ax, 13)
 guardar("esquema_pendiente.png")
